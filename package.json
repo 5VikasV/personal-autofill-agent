@@ -1,0 +1,10 @@
+{
+  "name": "personal-autofill",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix extension run build",
+    "typecheck": "npm --prefix extension run typecheck",
+    "test": "npm --prefix extension run test"
+  }
+}

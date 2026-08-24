@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Autofill Agent</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">PA</div>
+      <div class="brand-title">Autofill Agent</div>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button id="tab-autofill-btn" class="tab-btn active">AutoFill</button>
+    <button id="tab-profile-btn" class="tab-btn">Profile</button>
+  </nav>
+
+  <!-- AutoFill Tab -->
+  <main id="tab-autofill" class="tab-content">
+    <div class="stats-card">
+      <div class="stat-item">
+        <div id="stat-detected" class="value">0</div>
+        <div class="label">Detected</div>
+      </div>
+      <div class="stat-item">
+        <div id="stat-matched" class="value">0</div>
+        <div class="label">Matched</div>
+      </div>
+      <div class="stat-item">
+        <div id="stat-unmatched" class="value">0</div>
+        <div class="label">Unknown</div>
+      </div>
+    </div>
+
+    <div id="status-message" class="status-banner status-info hidden">
+      <span>Scan current web form to detect fields.</span>
+    </div>
+
+    <button id="scan-btn" class="btn btn-secondary">🔍 Scan Page Fields</button>
+
+    <div id="field-list-container" class="field-list">
+      <!-- Field items dynamically injected here -->
+    </div>
+
+    <button id="autofill-btn" class="btn btn-primary" disabled>
+      ⚡ Auto Fill Selected Fields
+    </button>
+  </main>
+
+  <!-- Profile Tab -->
+  <main id="tab-profile" class="tab-content hidden">
+    <div id="profile-fields-container" class="profile-group">
+      <!-- Profile form dynamically generated here -->
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-top: 8px;">
+      <button id="save-profile-btn" class="btn btn-primary" style="flex: 1;">Save Profile</button>
+      <button id="reset-profile-btn" class="btn btn-secondary">Reset</button>
+    </div>
+  </main>
+
+  <script type="module" src="popup.ts"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Personal Autofill Agent",
+  "version": "0.1.0",
+  "description": "Privacy-first extension to extract and deterministically autofill form fields.",
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Personal Autofill Agent"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/forms/*", "http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
