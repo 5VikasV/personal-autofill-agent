@@ -108,13 +108,16 @@ class GeminiLLMProvider(BaseLLMProvider):
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 response = await client.post(
-                    f"{self.api_url}?key={self.api_key}",
+                    self.api_url,
                     json=payload,
-                    headers={"Content-Type": "application/json"},
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": self.api_key,
+                    },
                 )
 
                 if response.status_code != 200:
-                    logger.warning("Gemini API error %d: %s", response.status_code, response.text)
+                    logger.warning("Gemini API returned status code %d", response.status_code)
                     return None, 0.0
 
                 data = response.json()
@@ -128,7 +131,7 @@ class GeminiLLMProvider(BaseLLMProvider):
                 return self._parse_and_validate_response(text_content, valid_keys)
 
         except Exception as err:
-            logger.warning("Gemini HTTP client error: %s", err)
+            logger.warning("Gemini HTTP client error occurred (type: %s)", type(err).__name__)
             return None, 0.0
 
     def _parse_and_validate_response(
@@ -137,8 +140,15 @@ class GeminiLLMProvider(BaseLLMProvider):
         if not text_content:
             return None, 0.0
 
+        cleaned_text = text_content.strip()
+        # Strip surrounding markdown code fence if present
+        if cleaned_text.startswith("```"):
+            match = re.match(r"^```(?:json)?\s*([\s\S]*?)\s*(?:```)?$", cleaned_text, re.IGNORECASE)
+            if match:
+                cleaned_text = match.group(1).strip()
+
         try:
-            parsed = json.loads(text_content)
+            parsed = json.loads(cleaned_text)
             if not isinstance(parsed, dict):
                 return None, 0.0
 
@@ -153,8 +163,8 @@ class GeminiLLMProvider(BaseLLMProvider):
 
             return profile_key, float(confidence)
 
-        except (json.JSONDecodeError, ValueError, TypeError) as err:
-            logger.warning("Failed to parse Gemini model JSON output: %s", err)
+        except (json.JSONDecodeError, ValueError, TypeError):
+            logger.warning("Failed to parse Gemini model JSON output")
             return None, 0.0
 
 

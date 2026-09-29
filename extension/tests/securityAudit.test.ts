@@ -203,5 +203,37 @@ describe('Security & Architecture Audit Suite', () => {
       expect(result.profileKey).toBeNull();
       expect(result.matchMethod).toBe('unmatched');
     });
+
+    it('redacts raw form label from console warning on provider failure', async () => {
+      const errorProvider: LLMProvider = {
+        name: 'FailingProvider',
+        async matchFieldLabel() {
+          throw new Error('Connection refused');
+        },
+      };
+
+      const failSemanticMatcher = new SemanticMatcher(errorProvider);
+      const sensitiveLabel = 'SECRET_SENSITIVE_FORM_LABEL_12345';
+      const field: ExtractedField = {
+        id: 'f_redact',
+        label: sensitiveLabel,
+        type: 'text',
+        required: false,
+        element: {} as HTMLElement,
+      };
+
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const result = await failSemanticMatcher.match(field, flattened);
+
+      expect(result.profileKey).toBeNull();
+      expect(result.matchMethod).toBe('unmatched');
+
+      expect(consoleSpy).toHaveBeenCalled();
+      const loggedMessages = consoleSpy.mock.calls.flat().join(' ');
+      expect(loggedMessages).not.toContain(sensitiveLabel);
+      expect(loggedMessages).toContain('[SemanticMatcher] Provider request failed.');
+
+      consoleSpy.mockRestore();
+    });
   });
 });

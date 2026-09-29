@@ -1,11 +1,17 @@
 {
+  "include": [
+    "backend"
+  ],
   "venvPath": "backend",
   "venv": "venv",
+  "extraPaths": [
+    "backend"
+  ],
   "executionEnvironments": [
     {
       "root": "backend",
       "extraPaths": [
-        "backend/venv/lib/python3.14/site-packages"
+        "."
       ]
     }
   ]

@@ -72,12 +72,12 @@ export class SemanticMatcher {
         fieldLabel: label,
         profileKey,
         confidence,
-        matchMethod: 'token_similarity', // or 'semantic_match'
+        matchMethod: 'semantic_match',
         value: val !== undefined ? val : null,
       };
     } catch (err) {
       // Graceful fallback on LLM / network failure
-      console.warn(`[SemanticMatcher] Provider error for label "${label}":`, err);
+      console.warn('[SemanticMatcher] Provider request failed.');
       return this.unmatchedResult(field);
     }
   }

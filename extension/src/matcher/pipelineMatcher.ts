@@ -9,12 +9,13 @@ import { flattenProfile } from '../profile/defaultProfile';
 import { UNEXPECTED_MODIFIER_WORDS } from './aliasMatcher';
 import { tokenizeText } from './normalize';
 import { VALID_PROFILE_KEY_SET } from './semantic/profileKeyRegistry';
+import { isSensitiveField } from '../security/sensitive';
 
 export class PipelineMatcher {
-  private semanticMatcher: SemanticMatcher;
+  private semanticMatcher: SemanticMatcher | null;
 
-  constructor(provider: LLMProvider = new MockLLMProvider()) {
-    this.semanticMatcher = new SemanticMatcher(provider);
+  constructor(provider: LLMProvider | null = new MockLLMProvider()) {
+    this.semanticMatcher = provider ? new SemanticMatcher(provider) : null;
   }
 
   /**
@@ -33,7 +34,7 @@ export class PipelineMatcher {
     const flattened = flattenProfile(profile);
 
     // Stage 1: Entity Safety Precheck
-    if (this.isThirdPartyEntity(label)) {
+    if (this.isThirdPartyEntity(label) || isSensitiveField(label)) {
       return this.unmatchedResult(field);
     }
 
@@ -45,6 +46,7 @@ export class PipelineMatcher {
     }
 
     // Stage 3: Semantic Matcher (Fallback)
+    if (!this.semanticMatcher) return this.unmatchedResult(field);
     const semResult = await this.semanticMatcher.match(field, flattened);
 
     // Stage 4: Entity Safety Postcheck & Schema Validation
@@ -52,7 +54,7 @@ export class PipelineMatcher {
     const candidateConfidence = semResult.profileKey ? semResult.confidence : detResult.confidence;
     const candidateMethod = semResult.profileKey ? 'token_similarity' : detResult.matchMethod;
 
-    if (!candidateKey || candidateConfidence < 0.70 || !VALID_PROFILE_KEY_SET.has(candidateKey) || this.isThirdPartyEntity(label)) {
+    if (!candidateKey || candidateConfidence < 0.70 || !VALID_PROFILE_KEY_SET.has(candidateKey) || this.isThirdPartyEntity(label) || isSensitiveField(candidateKey)) {
       return this.unmatchedResult(field);
     }
 

@@ -34,6 +34,6 @@ async def match_semantic(payload: SemanticMatchRequest) -> SemanticMatchResponse
         return SemanticMatchResponse(profileKey=profile_key, confidence=confidence)
 
     except Exception as err:
-        logger.warning("LLM Service exception during matching: %s", err)
+        logger.warning("LLM Service exception during matching (type: %s)", type(err).__name__)
         # Fail closed safely
         return SemanticMatchResponse(profileKey=None, confidence=0.0)

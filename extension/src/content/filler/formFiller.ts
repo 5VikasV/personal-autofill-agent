@@ -7,7 +7,7 @@ export interface FillReport {
   details: Array<{
     fieldId: string;
     label: string;
-    status: 'filled' | 'skipped_no_value' | 'skipped_unmatched' | 'error';
+    status: 'filled' | 'skipped_no_value' | 'skipped_unmatched' | 'skipped_existing' | 'error';
     message?: string;
   }>;
 }
@@ -50,6 +50,13 @@ export class FormFiller {
           status: 'skipped_no_value',
           message: 'Profile value is empty or missing',
         });
+        continue;
+      }
+
+      // Do not overwrite a value the user or website already supplied.
+      if (Array.isArray(field.currentValue) ? field.currentValue.length > 0 : Boolean(field.currentValue)) {
+        report.skippedCount++;
+        report.details.push({ fieldId: field.id, label: field.label, status: 'skipped_existing', message: 'Field already has a value' });
         continue;
       }
 

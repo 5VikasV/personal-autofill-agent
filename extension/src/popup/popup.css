@@ -299,6 +299,10 @@ body {
   border-color: var(--accent-primary);
 }
 
+.help-text, .remember-row, .toggle-row { color: var(--text-secondary); font-size: 12px; }
+.toggle-row, .remember-row { display: flex; gap: 7px; align-items: center; }
+.mapping-select { width: 100%; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 4px; padding: 4px; font-size: 11px; }
+
 .status-banner {
   padding: 10px 12px;
   border-radius: 8px;

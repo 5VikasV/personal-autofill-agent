@@ -179,7 +179,8 @@ describe('Real Manual Integration Test Suite', () => {
     expect(missingInput.value).toBe('');
 
     // Filled summary check
-    expect(report.filledCount).toBe(8);
-    expect(report.skippedCount).toBe(2);
+    // Existing values are preserved rather than overwritten.
+    expect(report.filledCount).toBe(7);
+    expect(report.skippedCount).toBe(3);
   });
 });

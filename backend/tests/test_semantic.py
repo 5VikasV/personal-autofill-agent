@@ -259,3 +259,122 @@ async def test_gemini_provider_missing_api_key_fails_closed():
     key, conf = await provider.match_field("What is your email?", allowed_keys)
     assert key is None
     assert conf == 0.0
+
+
+@pytest.mark.asyncio
+async def test_gemini_provider_uses_header_auth_and_hides_key_from_url():
+    secret_key = "secret_gemini_api_key_999"
+    provider = GeminiLLMProvider(api_key=secret_key)
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [
+                        {"text": json.dumps({"profileKey": "contact.email", "confidence": 0.95})}
+                    ]
+                }
+            }
+        ]
+    }
+
+    mock_post = AsyncMock(return_value=mock_response)
+
+    allowed_keys = [
+        AllowedKeyDescriptor(key="contact.email", description="Email", category="contact")
+    ]
+
+    with patch("httpx.AsyncClient.post", mock_post):
+        key, conf = await provider.match_field("What email address should we use?", allowed_keys)
+        assert key == "contact.email"
+        assert conf == 0.95
+
+        # Verify call arguments
+        call_args = mock_post.call_args
+        target_url = call_args[0][0] if call_args[0] else call_args[1].get("url", "")
+        headers = call_args[1].get("headers", {})
+
+        # URL MUST NOT contain secret API key or key query param
+        assert secret_key not in target_url
+        assert "key=" not in target_url
+
+        # API key MUST be passed via x-goog-api-key header
+        assert headers.get("x-goog-api-key") == secret_key
+
+
+@pytest.mark.asyncio
+async def test_gemini_provider_markdown_wrapped_json_parsing():
+    provider = GeminiLLMProvider(api_key="test_key_123")
+
+    markdown_json = "```json\n{\"profileKey\": \"contact.email\", \"confidence\": 0.92}\n```"
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [{"text": markdown_json}]
+                }
+            }
+        ]
+    }
+
+    mock_post = AsyncMock(return_value=mock_response)
+
+    allowed_keys = [
+        AllowedKeyDescriptor(key="contact.email", description="Email", category="contact")
+    ]
+
+    with patch("httpx.AsyncClient.post", mock_post):
+        key, conf = await provider.match_field("Contact email address", allowed_keys)
+        assert key == "contact.email"
+        assert conf == 0.92
+
+
+@pytest.mark.asyncio
+async def test_gemini_provider_error_does_not_log_response_text(caplog):
+    provider = GeminiLLMProvider(api_key="test_key_123")
+
+    mock_response = MagicMock()
+    mock_response.status_code = 500
+    mock_response.text = "SENSITIVE_LEAKED_RESPONSE_TEXT_CONTAINING_PROMPT"
+
+    mock_post = AsyncMock(return_value=mock_response)
+
+    allowed_keys = [
+        AllowedKeyDescriptor(key="contact.email", description="Email", category="contact")
+    ]
+
+    with patch("httpx.AsyncClient.post", mock_post):
+        with caplog.at_level("WARNING"):
+            key, conf = await provider.match_field("Sensitive prompt text", allowed_keys)
+            assert key is None
+            assert conf == 0.0
+
+            # Verify response.text was NOT logged
+            log_messages = [record.message for record in caplog.records]
+            assert any("Gemini API returned status code 500" in msg for msg in log_messages)
+            assert not any("SENSITIVE_LEAKED_RESPONSE_TEXT" in msg for msg in log_messages)
+
+
+def test_cors_configuration_disallows_credentials_with_wildcard():
+    # Verify CORS middleware is configured safely with allow_credentials=False for wildcard origin
+    from fastapi.middleware.cors import CORSMiddleware
+    cors_middlewares = [m for m in app.user_middleware if m.cls == CORSMiddleware]
+    assert len(cors_middlewares) == 1
+    assert cors_middlewares[0].kwargs.get("allow_credentials") is False
+
+    # Also verify via preflight HTTP OPTIONS request that allow-credentials header is not set to true
+    res = client.options(
+        "/api/match/semantic",
+        headers={
+            "Origin": "chrome-extension://testextensionid",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert res.status_code == 200
+    assert res.headers.get("access-control-allow-credentials") != "true"
+

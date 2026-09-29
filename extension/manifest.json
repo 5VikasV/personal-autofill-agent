@@ -3,7 +3,8 @@
   "name": "Personal Autofill Agent",
   "version": "0.1.0",
   "description": "Privacy-first extension to extract and deterministically autofill form fields.",
-  "permissions": ["storage", "activeTab"],
+  "permissions": ["storage", "activeTab", "permissions"],
+  "optional_host_permissions": ["http://localhost/*", "http://127.0.0.1/*", "https://*/*"],
   "action": {
     "default_popup": "src/popup/popup.html",
     "default_title": "Personal Autofill Agent"

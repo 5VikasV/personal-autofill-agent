@@ -17,6 +17,7 @@
   <nav class="tab-nav">
     <button id="tab-autofill-btn" class="tab-btn active">AutoFill</button>
     <button id="tab-profile-btn" class="tab-btn">Profile</button>
+    <button id="tab-settings-btn" class="tab-btn">Settings</button>
   </nav>
 
   <!-- AutoFill Tab -->
@@ -61,6 +62,18 @@
       <button id="save-profile-btn" class="btn btn-primary" style="flex: 1;">Save Profile</button>
       <button id="reset-profile-btn" class="btn btn-secondary">Reset</button>
     </div>
+    <div style="display: flex; gap: 8px;">
+      <button id="export-profile-btn" class="btn btn-secondary" style="flex: 1;">Export JSON</button>
+      <label class="btn btn-secondary" style="flex: 1;">Import JSON<input id="import-profile-input" type="file" accept="application/json" hidden /></label>
+    </div>
+  </main>
+
+  <main id="tab-settings" class="tab-content hidden">
+    <p class="help-text">Semantic matching is optional. Only ambiguous field labels and allowed profile-key descriptions are sent to your configured service—never profile values.</p>
+    <label class="toggle-row"><input id="semantic-enabled" type="checkbox" /> Enable semantic matching</label>
+    <label class="input-label" for="semantic-endpoint">Semantic backend endpoint</label>
+    <input id="semantic-endpoint" class="input-field" type="url" placeholder="https://your-service/api/match/semantic" />
+    <button id="save-settings-btn" class="btn btn-primary">Save Settings</button>
   </main>
 
   <script type="module" src="popup.ts"></script>

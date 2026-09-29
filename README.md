@@ -75,4 +75,4 @@ The extension must:
 
 ## Status
 
-Early architecture / pre-MVP.
+Chrome-ready local-first MVP. Google Forms is supported; ordinary HTML forms are best-effort beta support. See [installation and verification](docs/INSTALL.md).

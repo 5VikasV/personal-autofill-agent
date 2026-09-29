@@ -1,5 +1,5 @@
 import { PersonalProfile } from '../../../shared/schemas/profile';
-import { DEFAULT_PROFILE } from './defaultProfile';
+import { EMPTY_PROFILE } from './defaultProfile';
 
 const PROFILE_STORAGE_KEY = 'user_personal_profile';
 
@@ -14,7 +14,7 @@ export class ProfileStore {
             resolve(result[PROFILE_STORAGE_KEY] as PersonalProfile);
           } else {
             // Save default profile if none exists
-            this.saveProfile(DEFAULT_PROFILE).then(() => resolve(DEFAULT_PROFILE));
+            this.saveProfile(EMPTY_PROFILE).then(() => resolve(EMPTY_PROFILE));
           }
         });
       });
@@ -29,10 +29,10 @@ export class ProfileStore {
             // ignore
           }
         }
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(DEFAULT_PROFILE));
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(EMPTY_PROFILE));
       }
       if (!this.inMemoryProfile) {
-        this.inMemoryProfile = { ...DEFAULT_PROFILE };
+        this.inMemoryProfile = structuredClone(EMPTY_PROFILE);
       }
       return this.inMemoryProfile;
     }
@@ -50,8 +50,8 @@ export class ProfileStore {
   }
 
   async resetToDefault(): Promise<PersonalProfile> {
-    await this.saveProfile(DEFAULT_PROFILE);
-    return DEFAULT_PROFILE;
+    await this.saveProfile(EMPTY_PROFILE);
+    return EMPTY_PROFILE;
   }
 }
 

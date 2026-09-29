@@ -1,4 +1,4 @@
-export type MatchMethod = 'exact_match' | 'exact_alias' | 'token_similarity' | 'unmatched';
+export type MatchMethod = 'learned_mapping' | 'exact_match' | 'exact_alias' | 'token_similarity' | 'semantic_match' | 'unmatched';
 
 export interface FieldMatchResult {
   fieldId: string;

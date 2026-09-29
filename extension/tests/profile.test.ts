@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_PROFILE, flattenProfile, unflattenProfile } from '../src/profile/defaultProfile';
+import { DEFAULT_PROFILE, EMPTY_PROFILE, flattenProfile, unflattenProfile } from '../src/profile/defaultProfile';
 import { ProfileStore } from '../src/profile/profileStore';
 
 describe('Profile Operations', () => {
@@ -26,7 +26,7 @@ describe('Profile Operations', () => {
     const store = new ProfileStore();
     const profile = await store.getProfile();
 
-    expect(profile.personal.full_name).toBe('Vikas V');
+    expect(profile).toEqual(EMPTY_PROFILE);
 
     profile.personal.first_name = 'VikasNew';
     await store.saveProfile(profile);
